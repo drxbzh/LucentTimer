@@ -193,6 +193,8 @@ function pressStart(source,e){
   setPressed(true);
   if(allowed&&(state==='inspection'||!settings.inspectionEnabled))setScrambleHidden(true);
   if(allowed&&holdMode)press.timer=setTimeout(()=>{if(press){press.armed=true;setReady(true);closeMenus();vibrate(12)}},HOLD_MS);
+  // Tap start: the solve begins on release, but a held press closes the menus after the same delay (a swipe or move does not).
+  else if(allowed)press.timer=setTimeout(()=>{if(press&&!press.moved&&!press.vertical)closeMenus()},HOLD_MS);
 }
 function pressEnd(cancel){
   const p=press;if(!p)return;
