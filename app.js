@@ -117,7 +117,7 @@ function run(){
     const left=settings.inspectionLength-(performance.now()-inspectionStart)/1000;
     pendingPenalty=left>0?0:left>-2?2:'dnf';
   }else pendingPenalty=0;
-  state='running';document.body.classList.add('is-running');resultShown=false;setScrambleHidden(true);setStatus('');start=performance.now();show(0);cancelAnimationFrame(raf);
+  state='running';document.body.classList.add('is-running');if(dockIsOpen())setDock(false);if(overviewIsOpen())setOverview(false);resultShown=false;setScrambleHidden(true);setStatus('');start=performance.now();show(0);cancelAnimationFrame(raf);
   const loop=()=>{if(state==='running'){show(performance.now()-start);raf=requestAnimationFrame(loop)}};raf=requestAnimationFrame(loop);
 }
 function updateInspection(){
