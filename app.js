@@ -112,12 +112,13 @@ function setScrambleHidden(on){$('scramblePanel').classList.toggle('away',!!on)}
 function setReady(on){$('time').classList.toggle('ready',!!on)}
 function setStatus(text){const s=$('status');s.textContent=text;s.classList.toggle('visible',!!text)}
 
+function closeMenus(){if(dockIsOpen())setDock(false);if(overviewIsOpen())setOverview(false)}
 function run(){
   if(state==='inspection'){
     const left=settings.inspectionLength-(performance.now()-inspectionStart)/1000;
     pendingPenalty=left>0?0:left>-2?2:'dnf';
   }else pendingPenalty=0;
-  state='running';document.body.classList.add('is-running');if(dockIsOpen())setDock(false);if(overviewIsOpen())setOverview(false);resultShown=false;setScrambleHidden(true);setStatus('');start=performance.now();show(0);cancelAnimationFrame(raf);
+  state='running';document.body.classList.add('is-running');closeMenus();resultShown=false;setScrambleHidden(true);setStatus('');start=performance.now();show(0);cancelAnimationFrame(raf);
   const loop=()=>{if(state==='running'){show(performance.now()-start);raf=requestAnimationFrame(loop)}};raf=requestAnimationFrame(loop);
 }
 function updateInspection(){
@@ -130,7 +131,7 @@ function updateInspection(){
 }
 function beginInspection(){state='inspection';resultShown=false;inspectionStart=performance.now();inspectionCues.clear();setStatus('INSPECTION');cancelAnimationFrame(raf);updateInspection()}
 function cancelInspection(){if(state!=='inspection')return;cancelAnimationFrame(raf);state='idle';resultShown=false;setScrambleHidden(false);setStatus('');show(0)}
-function begin(){if(state!=='idle')return;unlockAudio();if(settings.inspectionEnabled)beginInspection();else run()}
+function begin(){if(state!=='idle')return;unlockAudio();closeMenus();if(settings.inspectionEnabled)beginInspection();else run()}
 function stop(){
   if(state!=='running')return;
   const result=performance.now()-start,solve={ms:result,scramble:currentScramble,penalty:pendingPenalty,puzzle:settings.puzzle};
@@ -191,7 +192,7 @@ function pressStart(source,e){
   press={source,id:e?.pointerId,x:e?.clientX,y:e?.clientY,moved:false,armed:false,allowed,holdMode,timer:0,vertical:false,ticked:false,committed:false};
   setPressed(true);
   if(allowed&&(state==='inspection'||!settings.inspectionEnabled))setScrambleHidden(true);
-  if(allowed&&holdMode)press.timer=setTimeout(()=>{if(press){press.armed=true;setReady(true);vibrate(12)}},HOLD_MS);
+  if(allowed&&holdMode)press.timer=setTimeout(()=>{if(press){press.armed=true;setReady(true);closeMenus();vibrate(12)}},HOLD_MS);
 }
 function pressEnd(cancel){
   const p=press;if(!p)return;
